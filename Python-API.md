@@ -1,5 +1,3 @@
-## Python API
-
 There are three main APIs: the `simple` API which takes as an input a list of tensors to compress (or decompress) and returns a list of compressed (or decompressed) tensors; the `split_size` API which for compression is passed a single input tensor and list of sizes for the splits that define the batch (decompression is passed a single output tensor and list of sizes for the splits that define where the output goes), and the main API which is more complicated, and allows pre-allocation of output tensors.
 
 The first argument to each of the functions is a boolean value; `True` if we wish to compress floating point data (with special handling of the exponent), and `False` if we want to use the raw ANS byte-wise compressor. The ANS compressor can take any PyTorch dtype (byte, int, float, double, etc), while the float compressor at the moment only supports `torch.float16` and `torch.bfloat16`.
