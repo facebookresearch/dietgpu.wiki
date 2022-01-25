@@ -6,6 +6,8 @@ The general ANS compressor, which can compress anything (floating point or not) 
 
 All tensors used in the API are required to be CUDA tensors, and to be resident on the same device on which computation is taking place.
 
+Reviewing the Python tests (e.g., [`float_test.py`](https://github.com/facebookresearch/dietgpu/blob/main/dietgpu/float_test.py)) can give some idea on how to use the API.
+
 ## Compression
 
 ```
