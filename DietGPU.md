@@ -17,3 +17,8 @@ Compressed data is written into a matrix on the device or into a collection of o
 
 Only the device knows the actual compressed length (the act of compressing determines the compressed length), and the host, if it wishes to truncate or copy the data elsewhere, needs to copy this information back to the host. To be fully asynchronous (and to allow the d2h sync to be deferred to the point when it is needed), the destination of the memcpy on the host may want to be pinned memory.
 
+## Warning: realizing compressed memory savings
+
+As stated above, compression (in both C++ and Python forms) writes the output into an over-provisioned region of memory. Stopping here means that the resulting output is in fact **larger** than the input size. If compression is being performed in order to store the data locally, ta new exactly size memory region should be allocated and the compressed data should be copied into the new memory region, with the old output deallocated.
+
+For networking purposes (e.g., sending the compressed data to another GPU or CPU), such a device memory allocation and memcpy is not needed, so this is why the API does not do this by default.
