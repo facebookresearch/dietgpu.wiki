@@ -22,3 +22,9 @@ Only the device knows the actual compressed length (the act of compressing deter
 As stated above, compression (in both C++ and Python forms) writes the output into an over-provisioned region of memory. Stopping here means that the resulting output is in fact **larger** than the input size. If compression is being performed in order to store the data locally, ta new exactly size memory region should be allocated and the compressed data should be copied into the new memory region, with the old output deallocated.
 
 For networking purposes (e.g., sending the compressed data to another GPU or CPU), such a device memory allocation and memcpy is not needed, so this is why the API does not do this by default.
+
+## Temporary memory
+
+DietGPU requires some amount of temporary global memory scratch space on the device for intermediate computations. In the Python and C++ APIs, this is managed with an optional pre-allocated region of memory provided to the compression functions. If the temporary memory provided is not sufficiently large, a warning will be written to `stderr` with a better bound on the desired size, and any overflow will call `cudaMalloc` and `cudaFree` within the scope of the compression, which is a device/host synchronization point. Properly sizing the temporary memory is important to providing a completely asynchronous (no spurious d2h/h2d interactions) compression and decompression.
+
+This aspect of the current API is still under development. Newer versions of CUDA provide a stream-oriented memory allocator. PyTorch also provides a caching allocator which could be used as well, but neither of these are currently implemented. A future version of the API may be able to avoid this temporary memory entirely (or at least drastically decrease the requirement).
