@@ -1,6 +1,6 @@
 There are three main APIs: the `simple` API which takes as an input a list of tensors to compress (or decompress) and returns a list of compressed (or decompressed) tensors; the `split_size` API which for compression is passed a single input tensor and list of sizes for the splits that define the batch (decompression is passed a single output tensor and list of sizes for the splits that define where the output goes), and the main API which is more complicated, and allows pre-allocation of output tensors.
 
-The first argument to each of the functions is a boolean value; `True` if we wish to compress floating point data (with special handling of the exponent), and `False` if we want to use the raw ANS byte-wise compressor. The ANS compressor can take any PyTorch dtype (byte, int, float, double, etc), while the float compressor at the moment only supports `torch.float16` and `torch.bfloat16`.
+The first argument to each of the functions is a boolean value; `True` if we wish to compress floating point data (with special handling of the exponent), and `False` if we want to use the raw ANS byte-wise compressor. The ANS compressor can take any PyTorch dtype (byte, int, float, double, etc), while the float compressor at the moment supports `torch.float16`, `torch.bfloat16` and `torch.float32`.
 
 The general ANS compressor, which can compress anything (floating point or not) only operates on a byte level, and does not deal well when the data is structured at above a byte level, as statistics for entropy encoding are calculated across all bytes. This compressor is appropriate to use on, say, int4 or int8 quantized data.
 
@@ -22,7 +22,7 @@ The first argument is the float vs. bytewise ANS compression choice. The second 
 
 Each tensor can be of a different size and for the `ts_in` versions may contain any number of dimensions (to the compressor, all data is treated as 1-dimensional), but must be contiguous. The `split_size` input must be 1-dimensional. These tensors must be resident on the same GPU device as the compressor is run.
 
-For ANS compression, the start address of each tensor or split size must be 4 byte aligned. For float compression, we only requires word (natural) alignment; e.g., 2 byte alignment for float16, which should be naturally satisfied.
+For ANS compression, the start address of each tensor or split size must be 4 byte aligned. For float compression, we only requires word (natural) alignment; e.g., 2 byte alignment for float16/bfloat16 or 4 byte alignment for float32, which should be naturally satisfied.
 
 ANS compression can take any tensor dtype or even mixed dtypes (they are just treated as a sequence of bytes). `compress_float` requires that all tensors presented are of the same floating point dtype.
 
